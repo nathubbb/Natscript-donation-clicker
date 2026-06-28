@@ -1,0 +1,191 @@
+-- Eski elementlarni tozalash
+if game:GetService("CoreGui"):FindFirstChild("NatHubMobile") then
+    game:GetService("CoreGui").NatHubMobile:Destroy()
+end
+
+-- ASOSIY GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "NatHubMobile"
+ScreenGui.Parent = game:GetService("CoreGui")
+ScreenGui.ResetOnSpawn = false
+
+-- O'zgaruvchilar
+_G.AutoClick = false
+_G.AntiAFK = false
+
+local Vim = game:GetService("VirtualInputManager")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- SURILADIGAN OQ TARGET (NISHON)
+local TargetFrame = Instance.new("Frame")
+TargetFrame.Name = "TargetFrame"
+TargetFrame.Size = UDim2.new(0, 40, 0, 40)
+TargetFrame.Position = UDim2.new(0.5, -20, 0.5, -20)
+TargetFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+TargetFrame.BackgroundTransparency = 0.4
+TargetFrame.Active = true
+TargetFrame.Draggable = true
+TargetFrame.Visible = false
+TargetFrame.Parent = ScreenGui
+
+local TargetCorner = Instance.new("UICorner")
+TargetCorner.CornerRadius = UDim.new(1, 0)
+TargetCorner.Parent = TargetFrame
+
+local CenterDot = Instance.new("Frame")
+CenterDot.Size = UDim2.new(0, 8, 0, 8)
+CenterDot.Position = UDim2.new(0.5, -4, 0.5, -4)
+CenterDot.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+CenterDot.Parent = TargetFrame
+local CenterCorner = Instance.new("UICorner")
+CenterCorner.CornerRadius = UDim.new(1, 0)
+CenterCorner.Parent = CenterDot
+
+-- ASOSIY MENYU
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 220, 0, 180)
+MainFrame.Position = UDim2.new(0.7, 0, 0.4, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 8)
+MainCorner.Parent = MainFrame
+
+-- Sarlavha
+local TitleBar = Instance.new("Frame")
+TitleBar.Size = UDim2.new(1, 0, 0, 30)
+TitleBar.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+TitleBar.BorderSizePixel = 0
+TitleBar.Parent = MainFrame
+
+local TitleText = Instance.new("TextLabel")
+TitleText.Size = UDim2.new(0.8, 0, 1, 0)
+TitleText.Position = UDim2.new(0.05, 0, 0, 0)
+TitleText.Text = "NatHub"
+TitleText.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleText.Font = Enum.Font.SourceSansBold
+TitleText.TextSize = 16
+TitleText.BackgroundTransparency = 1
+TitleText.Parent = TitleBar
+
+-- Yopish (X)
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+CloseBtn.Position = UDim2.new(1, -30, 0, 0)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+CloseBtn.BorderSizePixel = 0
+CloseBtn.Parent = TitleBar
+CloseBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
+
+-- Tugmalar konteyneri
+local Container = Instance.new("Frame")
+Container.Size = UDim2.new(1, -20, 1, -40)
+Container.Position = UDim2.new(0, 10, 0, 40)
+Container.BackgroundTransparency = 1
+Container.Parent = MainFrame
+
+local UIList = Instance.new("UIListLayout")
+UIList.Padding = UDim.new(0, 8)
+UIList.Parent = Container
+
+-- AQLLI VA HIMOYALANGAN AUTO CLICKER (Anti Anti-Autoclicker)
+function doClick()
+    task.spawn(function()
+        local rand = Random.new()
+        while _G.AutoClick do
+            local TargetX = TargetFrame.AbsolutePosition.X + (TargetFrame.AbsoluteSize.X / 2)
+            local TargetY = TargetFrame.AbsolutePosition.Y + (TargetFrame.AbsoluteSize.Y / 2)
+            
+            -- O'yin nishon nuqtani ham tekshirishi mumkinligi uchun koordinataga ozgina tasodifiy og'ish beramiz (+-1 piksel)
+            local jitterX = TargetX + rand:NextInteger(-1, 1)
+            local jitterY = TargetY + rand:NextInteger(-1, 1)
+            
+            Vim:SendMouseButtonEvent(jitterX, jitterY, 0, true, game, 1)
+            task.wait(rand:NextNumber(0.01, 0.03)) -- Bosib turish vaqti ham o'zgaradi
+            Vim:SendMouseButtonEvent(jitterX, jitterY, 0, false, game, 1)
+            
+            -- Eng muhimi: kliklar orasidagi vaqt doim har xil (0.02 dan 0.06 soniyagacha tasodifiy)
+            task.wait(rand:NextNumber(0.02, 0.06)) 
+        end
+    end)
+end
+
+-- AUTO CLICKER TUGMASI
+local ClickerBtn = Instance.new("TextButton")
+ClickerBtn.Size = UDim2.new(1, 0, 0, 40)
+ClickerBtn.Text = "Bypassed Clicker: OFF"
+ClickerBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ClickerBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+ClickerBtn.Font = Enum.Font.SourceSansBold
+ClickerBtn.TextSize = 14
+ClickerBtn.Parent = Container
+
+local BtnCorner1 = Instance.new("UICorner")
+BtnCorner1.CornerRadius = UDim.new(0, 6)
+BtnCorner1.Parent = ClickerBtn
+
+ClickerBtn.MouseButton1Click:Connect(function()
+    _G.AutoClick = not _G.AutoClick
+    TargetFrame.Visible = _G.AutoClick
+    if _G.AutoClick then
+        ClickerBtn.Text = "Bypassed Clicker: ON"
+        ClickerBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
+        doClick()
+    else
+        ClickerBtn.Text = "Bypassed Clicker: OFF"
+        ClickerBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    end
+end)
+
+-- ANTI-AFK TUGMASI
+local AfkBtn = Instance.new("TextButton")
+AfkBtn.Size = UDim2.new(1, 0, 0, 40)
+AfkBtn.Text = "Anti-AFK: OFF"
+AfkBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+AfkBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+AfkBtn.Font = Enum.Font.SourceSansBold
+AfkBtn.TextSize = 14
+AfkBtn.Parent = Container
+
+local BtnCorner2 = Instance.new("UICorner")
+BtnCorner2.CornerRadius = UDim.new(0, 6)
+BtnCorner2.Parent = AfkBtn
+
+local AfkConnection
+AfkBtn.MouseButton1Click:Connect(function()
+    _G.AntiAFK = not _G.AntiAFK
+    if _G.AntiAFK then
+        AfkBtn.Text = "Anti-AFK: ON"
+        AfkBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
+        AfkConnection = LocalPlayer.Idled:Connect(function()
+            if _G.AntiAFK then
+                Vim:SendMouseButtonEvent(10, 10, 0, true, game, 1)
+                task.wait(0.01)
+                Vim:SendMouseButtonEvent(10, 10, 0, false, game, 1)
+            end
+        end)
+    else
+        AfkBtn.Text = "Anti-AFK: OFF"
+        AfkBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        if AfkConnection then AfkConnection:Disconnect() end
+    end
+end)
+
+-- MUALLIF
+local CreditsText = Instance.new("TextLabel")
+CreditsText.Size = UDim2.new(1, 0, 0, 20)
+CreditsText.Position = UDim2.new(0, 0, 1, -20)
+CreditsText.Text = "by: NatHub"
+CreditsText.TextColor3 = Color3.fromRGB(150, 150, 150)
+CreditsText.Font = Enum.Font.SourceSans
+CreditsText.TextSize = 12
+CreditsText.BackgroundTransparency = 1
+CreditsText.Parent = MainFrame
